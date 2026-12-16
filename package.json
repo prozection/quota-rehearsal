@@ -1,0 +1,20 @@
+{
+  "name": "quota-rehearsal",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test",
+    "build": "node scripts/build.js",
+    "preview": "vite preview --outDir docs"
+  },
+  "dependencies": {
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

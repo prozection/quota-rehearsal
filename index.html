@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulate how scheduled GitHub Actions workflows share an API quota. Runs offline in your browser.">
+  <title>Quota Rehearsal</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="#" aria-label="Quota Rehearsal home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Quota Rehearsal</a>
+      <nav aria-label="Page navigation">
+        <a href="#workflows">Workflows</a>
+        <a href="#guide">How it works</a>
+        <span class="version">v0.1.0</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <h1>API quota rehearsal</h1>
+        <p>Compare current and proposed schedules. See which workflows compete for the same API quota.</p>
+      </div>
+      <div class="button-set">
+        <button type="button" class="button light" id="sample">Load example</button>
+        <button type="button" class="button light" id="new-plan">New plan</button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel setup" aria-labelledby="setup-title">
+        <div class="panel-head"><h2 id="setup-title">Quota settings</h2><span class="small-tag">UTC</span></div>
+        <div class="fields">
+          <label class="span">Window type
+            <select id="mode">
+              <option value="rolling">Rolling window</option>
+              <option value="fixed">Fixed window aligned to UTC</option>
+            </select>
+          </label>
+          <label>Quota <span>(requests)</span><input id="quota" type="number" min="1" max="1000000" step="1"></label>
+          <label>Window <span>(s)</span><input id="window" type="number" min="1" max="3600" step="1"></label>
+          <label>Reserve <span>(requests)</span><input id="reserve" type="number" min="0" max="1000000" step="1"></label>
+          <label>Start delay <span>(s)</span><input id="delay" type="number" min="0" max="1800" step="1"></label>
+        </div>
+        <p class="field-help">Reserve capacity for other traffic. Start delay is the longest delay to consider for each workflow.</p>
+        <button type="button" id="run" class="button primary wide">Run simulation <span aria-hidden="true">→</span></button>
+        <div id="validation" class="inline-error" role="alert" hidden></div>
+
+        <div class="sep"></div>
+        <h3>GitHub Actions YAML</h3>
+        <p class="field-help">Select multiple files for each plan. Workflows are matched by filename.</p>
+        <div class="button-set imports">
+          <button type="button" class="button light" data-upload="baseline-files">Import current</button>
+          <button type="button" class="button light" data-upload="candidate-files">Import proposed</button>
+        </div>
+        <input id="baseline-files" type="file" accept=".yml,.yaml" multiple hidden>
+        <input id="candidate-files" type="file" accept=".yml,.yaml" multiple hidden>
+      </section>
+
+      <section class="results" aria-labelledby="summary-title">
+        <div class="panel summary">
+          <div class="panel-head">
+            <h2 id="summary-title">Quota comparison</h2>
+            <span class="status" id="status" role="status"></span>
+          </div>
+          <div class="subline" id="conditions"></div>
+          <div class="comparison" id="comparison"></div>
+          <div class="legend" id="legend" hidden>
+            <span><i class="legend-nominal"></i> On time</span>
+            <span><i class="legend-delayed"></i> With delays</span>
+            <span><i class="legend-limit"></i> Available quota</span>
+          </div>
+          <div class="peak" id="peak"></div>
+        </div>
+        <div class="panel recommendation" id="recommendation" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="panel schedules" id="workflows" aria-labelledby="table-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="table-title">Workflows</h2>
+          <p>Set each workflow’s cron schedule, its request count, and how many seconds after it starts those requests are sent.</p>
+        </div>
+        <div class="button-set">
+          <button type="button" class="button light" data-upload="profile-file">Open profile</button>
+          <button type="button" class="button light" id="download">Download profile</button>
+          <button type="button" class="button outline" id="add">+ Workflow</button>
+          <input id="profile-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <p class="import-notice" id="notice" role="status" hidden></p>
+      <div id="workflow-list" class="workflow-list"></div>
+      <p class="table-foot">A blank cron field excludes the workflow from that plan. <span>A shift of 0 keeps the schedule fixed.</span></p>
+    </section>
+
+    <details class="guide" id="guide">
+      <summary>How does the simulation work?</summary>
+      <ul>
+        <li>This version supports workflows that run once a day at the same UTC time, with one request batch per run. Example cron <code>15 9 * * *</code>.</li>
+        <li>Rolling windows advance one second at a time. Fixed windows are aligned to midnight UTC. A window includes its start and excludes its end.</li>
+        <li>The delayed result shows the busiest window possible when workflows can start independently within the delay you set. It uses your request estimates and shared quota. Use the reserve for traffic outside these plans.</li>
+        <li>The YAML importer reads workflow names and schedules. Files and calculations stay in the browser. Review workflow names in exported profiles before sharing them.</li>
+      </ul>
+      <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule" target="_blank" rel="noopener noreferrer">GitHub Actions scheduling docs ↗</a>
+    </details>
+  </main>
+
+  <footer class="frame footer"><b>Quota Rehearsal</b><span>Free · MIT licensed</span></footer>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
